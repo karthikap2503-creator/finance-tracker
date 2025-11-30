@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack | Modern Personal Finance</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #d363c4;
+            --secondary: #ca58a4;
+            --accent: #ff0080;
+            --text-light: #f4f4f4;
+            --text-dark: #333;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --card-bg: #ffffff;
+            --success: #00b894;
+            --danger: #70264f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links li {
+            cursor: pointer;
+            font-weight: 500;
+            color: #555;
+            transition: color 0.3s;
+        }
+
+        .nav-links li:hover, .nav-links li.active {
+            color: var(--primary);
+        }
+
+        .nav-actions button {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-login {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary) !important;
+            margin-right: 10px;
+        }
+
+        .btn-signup {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-signup:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- Sections & Layout --- */
+        .page-section {
+            display: none; /* Hidden by default, toggled via JS */
+            padding: 2rem 5%;
+            min-height: 90vh;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* --- Home Page --- */
+        #home-page {
+            text-align: center;
+            color: white;
+            display: flex; /* Flex override for centering */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 80vh;
+        }
+        
+        #home-page h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #home-page p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .cta-btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            background: white;
+            color: var(--primary);
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* --- Auth Pages --- */
+        .auth-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 2rem auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .auth-container h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+
+        .switch-auth {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .switch-auth span {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* --- Dashboard --- */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            color: #777;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card.income .amount { color: var(--success); }
+        .card.expense .amount { color: var(--danger); }
+        .card.balance .amount { color: var(--primary); }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Transaction List */
+        .transaction-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transaction-table th, .transaction-table td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-table th {
+            color: #888;
+            font-weight: 500;
+        }
+
+        .type-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .type-badge.income { background: rgba(0, 184, 148, 0.1); color: var(--success); }
+        .type-badge.expense { background: rgba(214, 48, 49, 0.1); color: var(--danger); }
+
+        .action-btn {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0 5px;
+            transition: color 0.2s;
+        }
+
+        .edit-btn { color: var(--secondary); }
+        .delete-btn { color: var(--danger); }
+
+        /* --- Monthly Report --- */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- About Page --- */
+        .about-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .about-content h2 { color: var(--primary); margin-bottom: 1rem; }
+        .about-content p { line-height: 1.6; color: #555; margin-bottom: 1rem; }
+
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            nav { flex-direction: column; gap: 1rem; }
+            .nav-links { gap: 1rem; font-size: 0.9rem; }
+            #home-page h1 { font-size: 2.5rem; }
+            .transaction-table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo"><i class="fas fa-wallet"></i> FinTrack</div>
+        <ul class="nav-links" id="nav-menu">
+            <li onclick="showPage('home-page')" class="active">Home</li>
+            <li onclick="showPage('about-page')">About</li>
+        </ul>
+        <ul class="nav-links hidden" id="auth-nav-menu">
+            <li onclick="showPage('dashboard-page')">Dashboard</li>
+            <li onclick="showPage('report-page')">Reports</li>
+        </ul>
+        <div class="nav-actions" id="nav-actions">
+            <button class="btn-login" onclick="showPage('login-page')">Login</button>
+            <button class="btn-signup" onclick="showPage('signup-page')">Sign Up</button>
+        </div>
+        <div class="nav-actions hidden" id="auth-nav-actions">
+            <span id="welcome-msg" style="margin-right: 15px; font-weight: 600; color: var(--primary);"></span>
+            <button class="btn-signup" style="background: var(--danger);" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <section id="home-page" class="page-section active fade-in" style="display: flex;">
+        <h1>Master Your Money</h1>
+        <p>Track your income and expenses effortlessly. Visualise your financial health with our clean, modern dashboard.</p>
+        <button class="cta-btn" onclick="showPage('signup-page')">Get Started Free</button>
+    </section>
+
+    <!-- Login Page -->
+    <section id="login-page" class="page-section fade-in">
+        <div class="auth-container">
+            <h2>Welcome Back</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            <div class="switch-auth">
+                New here? <span onclick="showPage('signup-page')">Create an account</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signup Page -->
+    <section id="signup-page" class="page-section fade-in">
+        <div class="auth-container">
+            <h2>Create Account</h2>
+            <form id="signup-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="signup-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signup-password" required>
+                </div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+            </form>
+            <div class="switch-auth">
+                Already have an account? <span onclick="showPage('login-page')">Login</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Page -->
+    <section id="dashboard-page" class="page-section fade-in">
+        <div class="dashboard-header">
+            <h2>Overview</h2>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card balance">
+                <h3>Total Balance</h3>
+                <div class="amount" id="total-balance">$0.00</div>
+            </div>
+            <div class="card income">
+                <h3>Total Income</h3>
+                <div class="amount" id="total-income">$0.00</div>
+            </div>
+            <div class="card expense">
+                <h3>Total Expenses</h3>
+                <div class="amount" id="total-expense">$0.00</div>
+            </div>
+        </div>
+
+        <div class="transaction-section">
+            <div class="section-header">
+                <h3>Recent Transactions</h3>
+                <button class="add-btn" onclick="openModal()"><i class="fas fa-plus"></i> Add Transaction</button>
+            </div>
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-list">
+                    <!-- Transactions injected here -->
+                </tbody>
+            </table>
+            <div id="no-data-msg" style="text-align: center; padding: 2rem; color: #888; display: none;">
+                No transactions yet. Click "Add Transaction" to start!
+            </div>
+        </div>
+    </section>
+
+    <!-- Monthly Report Page -->
+    <section id="report-page" class="page-section fade-in">
+        <h2 style="color: white; margin-bottom: 2rem;">Financial Analytics</h2>
+        <div class="report-grid">
+            <div class="chart-container">
+                <canvas id="incomeVsExpenseChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryPieChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-container" style="margin-top: 2rem;">
+            <canvas id="trendLineChart"></canvas>
+        </div>
+    </section>
+
+    <!-- About Page -->
+    <section id="about-page" class="page-section fade-in">
+        <div class="about-content">
+            <h2>About FinTrack</h2>
+            <p>FinTrack is a college-level Personal Finance project designed to demonstrate modern web development skills using HTML, CSS, and pure JavaScript. The application focuses on Client-Side rendering and LocalStorage persistence.</p>
+            <p><strong>Features implemented:</strong> CRUD operations, Chart.js visualisation, Authentication logic, and Responsive CSS Grid layouts.</p>
+            <p style="margin-top: 2rem; font-size: 0.9rem; color: #888;">&copy; 2025 FinTrack Project</p>
+        </div>
+    </section>
+
+    <!-- Transaction Modal -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title" style="margin-bottom: 1.5rem; color: var(--primary);">Add Transaction</h2>
+            <form id="transaction-form">
+                <input type="hidden" id="trans-id">
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="trans-desc" required placeholder="e.g. Salary, Rent, Coffee">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="trans-amount" required min="0.01" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="trans-type" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;" onchange="updateCategories()">
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="trans-category" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="trans-date" required>
+                </div>
+                <button type="submit" class="auth-btn">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentUser = null;
+        let transactions = [];
+        let charts = {}; // Store chart instances to destroy them before re-rendering
+
+        // --- Categories ---
+        const incomeCategories = ['Salary', 'Freelance', 'Investments', 'Gift', 'Other'];
+        const expenseCategories = ['Food', 'Rent', 'Transport', 'Utilities', 'Entertainment', 'Health', 'Shopping', 'Other'];
+
+        // --- Initialization ---
+        window.onload = function() {
+            checkAuth();
+            const dateInput = document.getElementById('trans-date');
+            dateInput.valueAsDate = new Date();
+            updateCategories();
+        };
+
+        // --- Navigation Logic ---
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+                if(page.style.display === 'flex') page.style.display = 'none'; // specific for home page
+            });
+
+            // Show selected page
+            const selected = document.getElementById(pageId);
+            selected.classList.add('active');
+            
+            // Special display for Home Page centering
+            if(pageId === 'home-page') {
+                selected.style.display = 'flex';
+            }
+
+            // Update Nav Active State
+            document.querySelectorAll('.nav-links li').forEach(li => li.classList.remove('active'));
+            // Find link that corresponds to this page (simple match)
+            const navItems = document.querySelectorAll('.nav-links li');
+            // This is a rough match for the UI highlight
+            if(pageId === 'dashboard-page') navItems[2].classList.add('active'); 
+            
+            // If viewing report, render charts
+            if (pageId === 'report-page') {
+                renderCharts();
+            }
+        }
+
+        // --- Authentication ---
+        function checkAuth() {
+            const storedUser = localStorage.getItem('finance_user');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                setupAppForUser();
+            } else {
+                showPage('home-page');
+                toggleNav(false);
+            }
+        }
+
+        function toggleNav(isLoggedIn) {
+            const publicNav = document.getElementById('nav-menu');
+            const authNav = document.getElementById('auth-nav-menu');
+            const publicActions = document.getElementById('nav-actions');
+            const authActions = document.getElementById('auth-nav-actions');
+
+            if (isLoggedIn) {
+                publicNav.classList.add('hidden');
+                authNav.classList.remove('hidden');
+                publicActions.classList.add('hidden');
+                authActions.classList.remove('hidden');
+                document.getElementById('welcome-msg').textContent = `Hi, ${currentUser.username}`;
+            } else {
+                publicNav.classList.remove('hidden');
+                authNav.classList.add('hidden');
+                publicActions.classList.remove('hidden');
+                authActions.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signup-username').value;
+            // Simplified auth: just store the username
+            localStorage.setItem('finance_user', JSON.stringify({ username, id: Date.now() }));
+            localStorage.setItem('finance_data_' + username, JSON.stringify([])); // Init empty data
+            
+            currentUser = { username };
+            setupAppForUser();
+            alert('Account created successfully!');
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            // Simplified login: checks if data key exists
+            if(localStorage.getItem('finance_data_' + username) !== null) {
+                currentUser = { username };
+                localStorage.setItem('finance_user', JSON.stringify(currentUser));
+                setupAppForUser();
+            } else {
+                alert('User not found. Please sign up.');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('finance_user');
+            currentUser = null;
+            transactions = [];
+            toggleNav(false);
+            showPage('home-page');
+        }
+
+        function setupAppForUser() {
+            toggleNav(true);
+            loadData();
+            showPage('dashboard-page');
+        }
+
+        // --- Data Handling ---
+        function loadData() {
+            const data = localStorage.getItem('finance_data_' + currentUser.username);
+            transactions = data ? JSON.parse(data) : [];
+            updateDashboard();
+        }
+
+        function saveData() {
+            localStorage.setItem('finance_data_' + currentUser.username, JSON.stringify(transactions));
+            updateDashboard();
+        }
+
+        // --- Dashboard Logic ---
+        function updateDashboard() {
+            const income = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + parseFloat(t.amount), 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + parseFloat(t.amount), 0);
+            const balance = income - expense;
+
+            // Animate numbers (simple implementation)
+            document.getElementById('total-balance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('total-income').textContent = `$${income.toFixed(2)}`;
+            document.getElementById('total-expense').textContent = `$${expense.toFixed(2)}`;
+
+            renderTransactionList();
+        }
+
+        function renderTransactionList() {
+            const list = document.getElementById('transaction-list');
+            const msg = document.getElementById('no-data-msg');
+            list.innerHTML = '';
+
+            if (transactions.length === 0) {
+                msg.style.display = 'block';
+                return;
+            } else {
+                msg.style.display = 'none';
+            }
+
+            // Sort by date desc
+            const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${t.date}</td>
+                    <td>${t.desc}</td>
+                    <td>${t.category}</td>
+                    <td><span class="type-badge ${t.type}">${t.type.toUpperCase()}</span></td>
+                    <td style="font-weight:bold; color: ${t.type === 'income' ? 'var(--success)' : 'var(--danger)'}">
+                        ${t.type === 'income' ? '+' : '-'}$${parseFloat(t.amount).toFixed(2)}
+                    </td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editTransaction(${t.id})"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn" onclick="deleteTransaction(${t.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                list.appendChild(tr);
+            });
+        }
+
+        // --- Transaction Modal ---
+        function updateCategories() {
+            const type = document.getElementById('trans-type').value;
+            const catSelect = document.getElementById('trans-category');
+            catSelect.innerHTML = '';
+            
+            const cats = type === 'income' ? incomeCategories : expenseCategories;
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                catSelect.appendChild(opt);
+            });
+        }
+
+        function openModal(isEdit = false) {
+            document.getElementById('transaction-modal').style.display = 'flex';
+            if(!isEdit) {
+                document.getElementById('transaction-form').reset();
+                document.getElementById('trans-id').value = '';
+                document.getElementById('modal-title').textContent = 'Add Transaction';
+                document.getElementById('trans-date').valueAsDate = new Date();
+                updateCategories();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('transaction-modal').style.display = 'none';
+        }
+
+        document.getElementById('transaction-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('trans-id').value;
+            const desc = document.getElementById('trans-desc').value;
+            const amount = document.getElementById('trans-amount').value;
+            const type = document.getElementById('trans-type').value;
+            const category = document.getElementById('trans-category').value;
+            const date = document.getElementById('trans-date').value;
+
+            if (id) {
+                // Edit existing
+                const index = transactions.findIndex(t => t.id == id);
+                if(index !== -1) {
+                    transactions[index] = { id: parseInt(id), desc, amount, type, category, date };
+                }
+            } else {
+                // Add new
+                const newTrans = {
+                    id: Date.now(),
+                    desc,
+                    amount,
+                    type,
+                    category,
+                    date
+                };
+                transactions.push(newTrans);
+            }
+
+            saveData();
+            closeModal();
+        });
+
+        function deleteTransaction(id) {
+            if(confirm('Are you sure you want to delete this entry?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+            }
+        }
+
+        function editTransaction(id) {
+            const t = transactions.find(t => t.id === id);
+            if(t) {
+                document.getElementById('trans-id').value = t.id;
+                document.getElementById('trans-desc').value = t.desc;
+                document.getElementById('trans-amount').value = t.amount;
+                document.getElementById('trans-type').value = t.type;
+                updateCategories(); // update dropdown options first
+                document.getElementById('trans-category').value = t.category; // then set value
+                document.getElementById('trans-date').value = t.date;
+                
+                document.getElementById('modal-title').textContent = 'Edit Transaction';
+                openModal(true);
+            }
+        }
+
+        // --- Charts (Monthly Report) ---
+        function renderCharts() {
+            // Helper to safe destroy charts
+            const destroyChart = (key) => { if(charts[key]) charts[key].destroy(); };
+
+            // 1. Income vs Expense Bar Chart
+            const incomeTotal = transactions.filter(t => t.type === 'income').reduce((a, t) => a + parseFloat(t.amount), 0);
+            const expenseTotal = transactions.filter(t => t.type === 'expense').reduce((a, t) => a + parseFloat(t.amount), 0);
+
+            destroyChart('bar');
+            const ctxBar = document.getElementById('incomeVsExpenseChart').getContext('2d');
+            charts['bar'] = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Income', 'Expense'],
+                    datasets: [{
+                        label: 'Amount ($)',
+                        data: [incomeTotal, expenseTotal],
+                        backgroundColor: ['#00b894', '#d63031'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: { display: true, text: 'Income vs Expenses' },
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. Expense Category Pie Chart
+            const expenses = transactions.filter(t => t.type === 'expense');
+            const catTotals = {};
+            expenses.forEach(t => {
+                catTotals[t.category] = (catTotals[t.category] || 0) + parseFloat(t.amount);
+            });
+
+            destroyChart('pie');
+            const ctxPie = document.getElementById('categoryPieChart').getContext('2d');
+            charts['pie'] = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(catTotals),
+                    datasets: [{
+                        data: Object.values(catTotals),
+                        backgroundColor: [
+                            '#6c5ce7', '#0984e3', '#00cec9', '#fdcb6e', '#e17055', '#d63031', '#e84393'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: { display: true, text: 'Expense Breakdown' }
+                    }
+                }
+            });
+
+            // 3. Balance Trend Line Chart (Simple Day-by-Day accumulation)
+            // Group net changes by date
+            const dateMap = {};
+            // Initial sort
+            const sortedTrans = [...transactions].sort((a,b) => new Date(a.date) - new Date(b.date));
+            
+            let runningBalance = 0;
+            const labels = [];
+            const dataPoints = [];
+
+            sortedTrans.forEach(t => {
+                const val = t.type === 'income' ? parseFloat(t.amount) : -parseFloat(t.amount);
+                runningBalance += val;
+                // If date already pushed, update last value, else push new
+                if (labels.length > 0 && labels[labels.length - 1] === t.date) {
+                    dataPoints[dataPoints.length - 1] = runningBalance;
+                } else {
+                    labels.push(t.date);
+                    dataPoints.push(runningBalance);
+                }
+            });
+
+            destroyChart('line');
+            const ctxLine = document.getElementById('trendLineChart').getContext('2d');
+            charts['line'] = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Balance Over Time',
+                        data: dataPoints,
+                        borderColor: '#6a11cb',
+                        backgroundColor: 'rgba(106, 17, 203, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: { display: true, text: 'Financial Growth Trend' }
+                    },
+                    scales: {
+                        x: { display: true },
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
